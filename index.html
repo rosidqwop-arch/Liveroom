@@ -81,6 +81,9 @@ nav .cur{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#0E0F13;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:700;display:none;z-index:20;max-width:90vw;text-align:center}
 .note{font-size:12px;color:var(--mute);line-height:1.5}
 .preview{position:absolute;inset:0 0 auto 0;height:58%;background:#17181E}
+.nb{border:0;background:none;padding:0;color:#FFB3BA;font-weight:700;margin-right:6px;cursor:pointer;font-size:13px}.bub .me{color:#FFD58A}.bub .hs{color:#9EE6B8}
+.li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.scroll{max-height:55vh;overflow-y:auto}
 .preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 </head>
@@ -91,7 +94,7 @@ nav .cur{color:var(--ink)}
 <section id="v-home" class="pad" style="padding-bottom:0;gap:22px">
   <div class="row" style="justify-content:space-between">
     <div style="font-size:22px;font-weight:800">라이브룸</div>
-    <button class="sm" id="h-nick" style="border-radius:22px"></button>
+    <div class="row"><a href="#login" class="sm" id="h-login" style="border-radius:22px;background:var(--ink);color:#0E0F13">로그인</a><a href="#me" class="sm" id="h-me" style="border-radius:22px;display:none"></a></div>
   </div>
   <h1 class="big">오늘은 어떻게<br>연결할까요?</h1>
   <div style="display:flex;flex-direction:column;gap:12px">
@@ -103,6 +106,42 @@ nav .cur{color:var(--ink)}
     <div class="lg" id="h-lives"></div>
   </div>
   <nav><a href="#home" class="cur"><i data-i="home"></i>홈</a><a href="#lives"><i data-i="cast"></i>방송</a><a href="#create"><i data-i="lock"></i>비밀방</a></nav>
+</section>
+
+<!-- 로그인 -->
+<section id="v-login" class="pad" style="gap:24px">
+  <div class="top"><a class="back" href="#home" aria-label="뒤로"><i data-i="back"></i></a><div class="h">로그인</div></div>
+  <div><h1 class="big">다시 만나서<br>반가워요</h1><p class="sub" style="margin-top:8px">방송하기, 채팅, 좋아요, 팔로우는 로그인해야 쓸 수 있어요.</p></div>
+  <form id="li-form" style="display:flex;flex-direction:column;gap:12px;flex-grow:1">
+    <div class="fld"><label for="li-id">아이디</label><input class="in" id="li-id" autocomplete="username" autocapitalize="none" placeholder="아이디"></div>
+    <div class="fld"><label for="li-pw">비밀번호</label><input class="in" id="li-pw" type="password" autocomplete="current-password" placeholder="비밀번호"></div>
+    <div class="msg" id="li-msg" role="alert"></div>
+    <button class="btn w" id="li-go">로그인</button>
+    <div class="row" style="justify-content:center;font-size:14px;color:var(--sub)">아직 계정이 없나요?<a href="#signup" style="color:var(--pur2);font-weight:700;padding:10px 4px">회원가입</a></div>
+  </form>
+</section>
+
+<!-- 회원가입 -->
+<section id="v-signup" class="pad">
+  <div class="top"><a class="back" href="#login" aria-label="뒤로"><i data-i="back"></i></a><div class="h">회원가입</div></div>
+  <h1 class="big" style="font-size:24px">아이디와 비밀번호만<br>정하면 끝이에요</h1>
+  <form id="su-form" style="display:flex;flex-direction:column;gap:14px;flex-grow:1">
+    <div class="fld"><label for="su-id">아이디</label><div class="row"><input class="in" id="su-id" autocomplete="username" autocapitalize="none" placeholder="영문 소문자·숫자·_ 4~16자"><button type="button" class="sm" id="su-dup" style="height:52px">중복 확인</button></div><div class="msg" id="su-idmsg"></div></div>
+    <div class="fld"><label for="su-pw">비밀번호</label><input class="in" id="su-pw" type="password" autocomplete="new-password" placeholder="8자 이상"></div>
+    <div class="fld"><label for="su-pw2">비밀번호 확인</label><input class="in" id="su-pw2" type="password" autocomplete="new-password" placeholder="한 번 더 입력하세요"><div class="msg" id="su-pwmsg"></div></div>
+    <div class="grow"></div>
+    <label class="row" style="font-size:14px;color:#C9CCD6;min-height:44px;cursor:pointer"><input type="checkbox" id="su-agree" style="width:22px;height:22px;accent-color:#6C5CE7">이용약관과 개인정보 처리방침에 동의해요</label>
+    <div class="msg" id="su-msg" role="alert"></div>
+    <button class="btn p" id="su-go">가입하기</button>
+  </form>
+</section>
+
+<!-- 내 정보 -->
+<section id="v-me" class="pad">
+  <div class="row" style="justify-content:space-between"><div class="row"><a class="back" href="#home" aria-label="뒤로"><i data-i="back"></i></a><div class="h">내 정보</div></div><button class="sm" id="me-out">로그아웃</button></div>
+  <h1 class="big" style="font-size:24px" id="me-name"></h1>
+  <div class="card"><div style="font-weight:700">내 방송 기록</div><p class="sub" style="font-size:13px">방송마다 채팅 기록이 30일 동안 남아요.</p><div id="me-lives"></div></div>
+  <div class="card"><div style="font-weight:700">차단한 계정</div><p class="sub" style="font-size:13px">차단한 계정은 내 방송을 보거나 채팅할 수 없어요.</p><div id="me-blocked"></div></div>
 </section>
 
 <!-- 방송 목록 -->
@@ -118,7 +157,8 @@ nav .cur{color:var(--ink)}
   <video id="lv-video" autoplay playsinline></video>
   <div class="wait" id="lv-wait"><span>방송에 연결하는 중…</span></div>
   <div class="bar">
-    <div class="row glass" style="padding:6px 12px;border-radius:99px;max-width:60%"><div><div style="font-size:13px;font-weight:700" id="lv-by"></div><div style="font-size:11px;color:#C9CCD6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="lv-title"></div></div></div>
+    <div class="row glass" style="padding:6px 12px;border-radius:99px;max-width:52%"><div><div style="font-size:13px;font-weight:700"><span id="lv-by"></span> <span id="lv-fc" style="font-weight:400;color:#C9CCD6;font-size:11px"></span></div><div style="font-size:11px;color:#C9CCD6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="lv-title"></div></div></div>
+    <button class="sm" id="lv-follow" style="height:34px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;padding:0 12px">팔로우</button>
     <div class="grow"></div>
     <button class="ic glass" id="lv-x" aria-label="나가기"><i data-i="x"></i></button>
   </div>
@@ -126,6 +166,7 @@ nav .cur{color:var(--ink)}
   <div class="chat" id="lv-chat" aria-live="polite"></div>
   <div class="heart"><button class="ic glass" id="lv-like" aria-label="좋아요"><i data-i="heart"></i></button><span id="lv-likes">0</span></div>
   <form class="foot" id="lv-form"><label for="lv-in" style="position:absolute;width:1px;height:1px;overflow:hidden">채팅 입력</label><input class="pill" id="lv-in" maxlength="100" placeholder="채팅을 입력하세요" autocomplete="off"><button class="ic" style="background:var(--red)" aria-label="보내기"><i data-i="send"></i></button></form>
+  <div class="foot" id="lv-gate"><button class="pill" id="lv-gatebtn" style="font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><i data-i="lock"></i>로그인하고 채팅하기</button></div>
 </div></section>
 
 <!-- 방송 준비 -->
@@ -143,7 +184,7 @@ nav .cur{color:var(--ink)}
 <!-- 방송 중 -->
 <section id="v-onair"><div class="stage">
   <video id="oa-video" class="mirror" autoplay playsinline muted></video>
-  <div class="bar"><span class="tag" style="background:var(--red)">LIVE</span><span class="tag glass" id="oa-clock" style="font-variant-numeric:tabular-nums">00:00:00</span><span class="tag glass"><i data-i="eye"></i><span id="oa-vw">0명</span></span><div class="grow"></div><button class="sm" id="oa-end" style="border-radius:22px;background:var(--end)">종료</button></div>
+  <div class="bar"><span class="tag" style="background:var(--red)">LIVE</span><span class="tag glass" id="oa-clock" style="font-variant-numeric:tabular-nums">00:00:00</span><button class="tag glass" id="oa-people" style="border:0;color:#fff;cursor:pointer"><i data-i="eye"></i><span id="oa-vw">0명</span> · 관리</button><span class="tag glass" style="color:#FF8A95">♥ <span id="oa-likes" style="color:#fff">0</span></span><div class="grow"></div><button class="sm" id="oa-end" style="border-radius:22px;background:var(--end)">종료</button></div>
   <div class="row glass" style="position:absolute;top:calc(72px + env(safe-area-inset-top));left:16px;padding:6px 8px 6px 6px;border-radius:12px;z-index:2"><img id="oa-thumb" alt="목록에 보이는 내 썸네일" style="width:36px;height:48px;border-radius:6px;object-fit:cover;background:#22242D"><span style="font-size:11px;line-height:1.4;color:#C9CCD6">목록 썸네일<br><b style="color:#fff" id="oa-cap">곧 캡처해요</b></span></div>
   <div class="chat" id="oa-chat" style="right:16px"></div>
   <div class="foot glass" style="justify-content:space-around;padding:10px;border-radius:24px">
@@ -220,15 +261,19 @@ nav .cur{color:var(--ink)}
 
 </div>
 
-<div class="sheetbg" id="nick-sheet"><form class="sheet" id="nick-form" role="dialog" aria-modal="true" aria-labelledby="ns-t">
-  <div id="ns-t" style="font-size:20px;font-weight:800">닉네임을 정해 주세요</div>
-  <p class="sub" id="ns-d">방송과 채팅에서 이 이름이 보여요.</p>
-  <label for="ns-in" style="position:absolute;width:1px;height:1px;overflow:hidden">닉네임</label>
-  <input class="in" id="ns-in" maxlength="10" placeholder="2~10자" autocomplete="nickname">
-  <div class="msg" id="ns-msg"></div>
-  <button class="btn w" style="height:52px;font-size:16px;border-radius:14px">확인</button>
-  <button type="button" class="btn" id="ns-x" style="height:44px;background:none;color:var(--sub);font-size:14px;font-weight:500">취소</button>
-</form></div>
+<div class="sheetbg" id="auth-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="as-t">
+  <div id="as-t" style="font-size:20px;font-weight:800">로그인이 필요해요</div>
+  <p class="sub" id="as-d" style="line-height:1.5;margin-bottom:6px"></p>
+  <a href="#login" class="btn w" style="height:52px;font-size:16px;border-radius:14px">로그인</a>
+  <a href="#signup" class="btn g" style="height:52px;font-size:16px;border-radius:14px">회원가입</a>
+  <button class="btn" data-close style="height:44px;background:none;color:var(--sub);font-size:14px;font-weight:500">다음에 할게요</button>
+</div></div>
+<div class="sheetbg" id="act-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ac-t">
+  <div id="ac-t" style="font-size:20px;font-weight:800"></div>
+  <p class="sub" id="ac-d" style="line-height:1.5"></p>
+  <div id="ac-body" class="scroll"></div>
+  <button class="btn" data-close style="height:44px;background:none;color:var(--sub);font-size:14px;font-weight:500">닫기</button>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -252,39 +297,74 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
 const LK=window.LivekitClient;
-const S={nick:store.get('lr-nick',''),room:null,kind:'',info:null,host:null,timers:[],preview:null,face:'user',likes:0,lives:[]};
+const S={nick:store.get('lr-nick',''),auth:store.get('lr-auth',null),room:null,kind:'',info:null,host:null,timers:[],preview:null,face:'user',lives:[],next:null,seen:new Set(),live:null};
 
 async function api(action,data,get){
-  const opt=get?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})};
+  const body={action,...data};if(S.auth&&!get)body.auth=S.auth.token;
+  const opt=get?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
   const url=get?'/api/rooms?'+new URLSearchParams({action,...data}):'/api/rooms';
   let r,j;try{r=await fetch(url,opt);j=await r.json()}catch(e){throw new Error('서버에 연결하지 못했어요.')}
+  if(r.status===401&&S.auth&&action!=='login'){setAuth(null)}
   if(!r.ok)throw new Error(j.error||'문제가 생겼어요.');return j}
 
 // ---------- 화면 이동 ----------
-const VIEWS=['home','lives','live','golive','onair','create','invite','enter','room'];
+const VIEWS=['home','login','signup','me','lives','live','golive','onair','create','invite','enter','room'];
+const NEED_LOGIN={golive:'방송을 하려면 로그인해 주세요.',me:'로그인하면 볼 수 있어요.'};
 const path=location.pathname.match(/^\/(r|live)\/([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\/?$/);
-function view(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));window.scrollTo(0,0)}
+function view(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('.sheetbg').forEach(x=>x.classList.remove('on'));window.scrollTo(0,0)}
 function route(){
   let v=location.hash.slice(1);
   if(path&&!v)v=path[1]==='r'?'enter':'live';
   if(!VIEWS.includes(v))v='home';
+  if(NEED_LOGIN[v]&&!S.auth){S.next=v;history.replaceState(null,'','#login');v='login'}
   if((v==='room'||v==='onair')&&!S.room)v='home';
   if(v==='invite'&&!S.host)v='create';
   if(v!=='golive')stopPreview();
+  if(v!=='live'&&S.kind==='live'&&S.room&&!S.host)leave();
   view(v);
-  ({home:loadLives,lives:loadLives,golive:startPreview,enter:loadEnter,live:watch})[v]?.();
+  ({home:loadLives,lives:loadLives,golive:startPreview,enter:loadEnter,live:watch,me:loadMe})[v]?.();
 }
 addEventListener('hashchange',route);
 const go=v=>{location.hash=v};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('sheetbg'))document.querySelectorAll('.sheetbg').forEach(x=>x.classList.remove('on'))});
 
-// ---------- 닉네임 ----------
-let nickCb=null;
-function needNick(why,cb){if(S.nick)return cb();nickCb=cb;$('ns-d').textContent=why;$('ns-in').value='';$('ns-msg').textContent='';$('nick-sheet').classList.add('on');setTimeout(()=>$('ns-in').focus(),50)}
-$('nick-form').onsubmit=e=>{e.preventDefault();const n=$('ns-in').value.trim();if(n.length<2){$('ns-msg').textContent='2자 이상 적어 주세요.';return}
-  S.nick=n;store.set('lr-nick',n);$('nick-sheet').classList.remove('on');paintNick();const cb=nickCb;nickCb=null;cb&&cb()};
-$('ns-x').onclick=()=>{$('nick-sheet').classList.remove('on');nickCb=null};
-function paintNick(){$('h-nick').textContent=S.nick?S.nick+' · 이름 바꾸기':'닉네임 정하기'}
-$('h-nick').onclick=()=>{const old=S.nick;S.nick='';needNick('방송과 채팅에서 이 이름이 보여요.',()=>{});if(!S.nick)S.nick=old;$('ns-in').value=old};
+// ---------- 계정 ----------
+function setAuth(a){S.auth=a;store.set('lr-auth',a);paintAuth()}
+function paintAuth(){$('h-login').style.display=S.auth?'none':'inline-flex';$('h-me').style.display=S.auth?'inline-flex':'none';$('h-me').textContent=S.auth?S.auth.u:''}
+function needLogin(why){S.next=path?'':(location.hash.slice(1)||'home');$('as-d').textContent=why;$('auth-sheet').classList.add('on')}
+function afterLogin(){const n=S.next;S.next=null;toast(S.auth.u+'님, 반가워요');if(path&&!n){location.hash=''}else go(n||'home')}
+$('li-form').onsubmit=async e=>{e.preventDefault();const u=$('li-id').value.trim().toLowerCase(),pw=$('li-pw').value,m=$('li-msg'),b=$('li-go');
+  if(!u||!pw){m.textContent='아이디와 비밀번호를 입력해 주세요.';return}
+  b.disabled=true;m.textContent='';
+  try{const j=await api('login',{username:u,password:pw});$('li-pw').value='';setAuth({u:j.username,token:j.auth});afterLogin()}catch(err){m.textContent=err.message}
+  b.disabled=false};
+const ID_OK=/^[a-z0-9_]{4,16}$/;let dupOk='';
+const idMsg=(t,ok)=>{$('su-idmsg').textContent=t;$('su-idmsg').style.color=ok?'#5FD39A':''};
+$('su-id').oninput=e=>{e.target.value=e.target.value.toLowerCase();dupOk='';idMsg('')};
+$('su-dup').onclick=async()=>{const u=$('su-id').value.trim();if(!ID_OK.test(u))return idMsg('영문 소문자·숫자·밑줄(_) 4~16자로 정해 주세요.');
+  try{const j=await api('check',{username:u},1);if(j.available){dupOk=u;idMsg('사용할 수 있는 아이디예요.',1)}else idMsg('이미 쓰고 있는 아이디예요.')}catch(err){idMsg(err.message)}};
+$('su-pw2').oninput=$('su-pw').oninput=()=>{const a=$('su-pw').value,b=$('su-pw2').value,m=$('su-pwmsg');if(!b){m.textContent='';return}m.textContent=a===b?'비밀번호가 같아요.':'비밀번호가 서로 달라요.';m.style.color=a===b?'#5FD39A':''};
+$('su-form').onsubmit=async e=>{e.preventDefault();const u=$('su-id').value.trim(),pw=$('su-pw').value,m=$('su-msg'),b=$('su-go');
+  if(dupOk!==u)return m.textContent='아이디 중복 확인을 해 주세요.';
+  if(pw.length<8)return m.textContent='비밀번호는 8자 이상이어야 해요.';
+  if(pw!==$('su-pw2').value)return m.textContent='비밀번호 확인이 맞지 않아요.';
+  if(!$('su-agree').checked)return m.textContent='약관에 동의해 주세요.';
+  b.disabled=true;m.textContent='';
+  try{const j=await api('signup',{username:u,password:pw});e.target.reset();idMsg('');$('su-pwmsg').textContent='';setAuth({u:j.username,token:j.auth});afterLogin()}catch(err){m.textContent=err.message}
+  b.disabled=false};
+const fmtTime=ts=>{const d=new Date(ts);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+async function loadMe(){$('me-name').textContent=S.auth.u+'님';$('me-lives').innerHTML=$('me-blocked').innerHTML='<div class="note">불러오는 중…</div>';
+  try{const j=await api('me',{});
+    $('me-lives').innerHTML=j.lives.length?j.lives.map(l=>`<div class="li"><div class="grow"><div style="font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(l.title)}</div><div style="font-size:12px;color:var(--sub)">${fmtTime(l.started)}</div></div><button class="sm" data-log="${esc(l.id)}">채팅 기록</button></div>`).join(''):'<div class="note">아직 방송한 기록이 없어요.</div>';
+    $('me-blocked').innerHTML=j.blocked.length?j.blocked.map(u=>`<div class="li"><div class="grow" style="font-weight:500">${esc(u)}</div><button class="sm" data-unblock="${esc(u)}">차단 해제</button></div>`).join(''):'<div class="note">차단한 계정이 없어요.</div>';
+  }catch(err){$('me-lives').innerHTML=$('me-blocked').innerHTML=`<div class="msg">${esc(err.message)}</div>`}}
+$('me-out').onclick=()=>{setAuth(null);toast('로그아웃했어요');go('home')};
+$('v-me').addEventListener('click',async e=>{const lg=e.target.closest('[data-log]'),ub=e.target.closest('[data-unblock]');
+  if(ub){try{await api('unblock',{username:ub.dataset.unblock});toast('차단을 풀었어요');loadMe()}catch(err){toast(err.message)}}
+  if(lg){openSheet('채팅 기록','불러오는 중…','');try{const j=await api('chatlog',{id:lg.dataset.log});
+    $('ac-d').textContent=j.chat.length?j.chat.length+'개의 채팅':'남은 채팅이 없어요.';
+    $('ac-body').innerHTML=j.chat.map(c=>`<div style="padding:6px 0;font-size:14px;border-bottom:1px solid var(--line)"><b style="color:${c.host?'#9EE6B8':'#FFB3BA'}">${esc(c.u)}</b> <span style="font-size:11px;color:var(--mute)">${fmtTime(c.ts)}</span><div>${esc(c.t)}</div></div>`).join('')}catch(err){$('ac-d').textContent=err.message}}});
+function openSheet(t,d,html){$('ac-t').textContent=t;$('ac-d').textContent=d;$('ac-body').innerHTML=html;$('act-sheet').classList.add('on')}
 
 // ---------- 방송 목록 ----------
 const okThumb=t=>typeof t==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t);
@@ -300,14 +380,15 @@ setInterval(()=>{if($('v-home').classList.contains('on')||$('v-lives').classList
 // ---------- 공통: LiveKit 연결 ----------
 const E=LK?LK.RoomEvent:{};
 function clearTimers(){S.timers.forEach(clearInterval);S.timers=[]}
-async function leave(){clearTimers();const r=S.room;S.room=null;if(r){try{await r.disconnect()}catch(e){}}document.querySelectorAll('audio[data-lk]').forEach(a=>a.remove())}
-function newRoom(onChange){
+async function leave(){clearTimers();const r=S.room;S.room=null;S.kind='';if(r){try{await r.disconnect()}catch(e){}}document.querySelectorAll('audio[data-lk]').forEach(a=>a.remove())}
+function newRoom(onChange,onGone){
   const r=new LK.Room({adaptiveStream:true,dynacast:true});
   r.on(E.TrackSubscribed,(t)=>{if(t.kind==='audio'){const a=t.attach();a.dataset.lk=1;a.hidden=true;document.body.append(a)}onChange()})
    .on(E.TrackUnsubscribed,(t)=>{if(t.kind==='audio')t.detach().forEach(a=>a.remove());onChange()});
   [E.ParticipantConnected,E.ParticipantDisconnected,E.TrackMuted,E.TrackUnmuted,E.LocalTrackPublished,E.LocalTrackUnpublished,E.ActiveSpeakersChanged].forEach(ev=>r.on(ev,onChange));
   r.on(E.AudioPlaybackStatusChanged,()=>{const show=!r.canPlaybackAudio;$('rm-sound').style.display=$('lv-sound').style.display=show?'inline-flex':'none'});
-  r.on(E.Disconnected,()=>{if(S.room===r){S.room=null;clearTimers();toast('연결이 끊겼어요');setTimeout(()=>location.href='/',1200)}});
+  r.on(E.Disconnected,(reason)=>{if(S.room!==r)return;S.room=null;clearTimers();
+    if(onGone)return onGone(reason);toast('연결이 끊겼어요');setTimeout(()=>location.href='/',1200)});
   return r}
 $('rm-sound').onclick=$('lv-sound').onclick=async()=>{try{await S.room.startAudio()}catch(e){}$('rm-sound').style.display=$('lv-sound').style.display='none'};
 const camPub=p=>p.getTrackPublication(LK.Track.Source.Camera);
@@ -320,35 +401,57 @@ document.addEventListener('click',async e=>{const lp=S.room&&S.room.localPartici
     if(e.target.closest('[data-cam]')){await lp.setCameraEnabled(!lp.isCameraEnabled);syncAV();if(S.kind==='live')attachSelf($('oa-video'))}
     if(e.target.closest('[data-flip]')){const t=camPub(lp)?.videoTrack;if(!t)return;S.face=S.face==='user'?'environment':'user';await t.restartTrack({facingMode:S.face});document.querySelectorAll('.self').forEach(v=>v.classList.toggle('mirror',S.face==='user'))}
   }catch(err){toast('카메라나 마이크를 바꾸지 못했어요')}});
-const chatMsg=(box,name,text,sys)=>{const d=document.createElement('div');d.className='bub'+(sys?' sys':'');if(sys)d.textContent=text;else{const b=document.createElement('b');b.textContent=name;d.append(b,document.createTextNode(text))}
-  box.append(d);while(box.children.length>30)box.firstChild.remove()};
-const enc=new TextEncoder(),dec=new TextDecoder();
-const send=(topic,obj)=>S.room&&S.room.localParticipant.publishData(enc.encode(JSON.stringify(obj)),{reliable:true,topic}).catch(()=>{});
-function onData(box){return (payload,participant,kind,topic)=>{let m;try{m=JSON.parse(dec.decode(payload))}catch(e){return}
-  if(topic==='chat'&&m&&typeof m.t==='string')chatMsg(box,String(m.n||participant?.name||'시청자').slice(0,10),m.t.slice(0,100));
-  if(topic==='like'){S.likes++;$('lv-likes').textContent=S.likes}}}
+
+// 채팅 말풍선 (방송자 화면에서는 이름을 누르면 강퇴·차단)
+function sysMsg(box,text){const d=document.createElement('div');d.className='bub sys';d.textContent=text;box.append(d);trim(box)}
+function chatMsg(box,m,hostView){if(!m||typeof m.t!=='string'||S.seen.has(m.id))return;S.seen.add(m.id);
+  const d=document.createElement('div');d.className='bub';
+  const who=document.createElement(hostView&&!m.host?'button':'b');who.textContent=String(m.u||'').slice(0,16);
+  if(hostView&&!m.host){who.className='nb';who.dataset.who='u-'+m.u;who.dataset.name=m.u}
+  if(m.host)who.className='hs';else if(S.auth&&m.u===S.auth.u)who.className='me';
+  if(!who.className&&!hostView)who.style.marginRight='6px';
+  d.append(who,document.createTextNode(m.t.slice(0,100)));box.append(d);trim(box)}
+const trim=box=>{while(box.children.length>40)box.firstChild.remove()};
+const dec=new TextDecoder();
+function onData(box,hostView){return (payload,participant,kind,topic)=>{let m;try{m=JSON.parse(dec.decode(payload))}catch(e){return}
+  if(topic==='chat')chatMsg(box,m,hostView);
+  if(topic==='like'&&m&&m.n)$(hostView?'oa-likes':'lv-likes').textContent=m.n;
+  if(topic==='sys'&&m&&typeof m.t==='string')sysMsg(box,m.t.slice(0,60))}}
 
 // ---------- 방송 시청 ----------
 async function watch(){
   if(!path||path[1]!=='live'){go('lives');return}
-  const id=path[2];$('lv-chat').innerHTML='';
+  if(S.room)return;
+  const id=path[2];$('lv-chat').innerHTML='';S.seen.clear();paintGate();
   if(!LK){$('lv-wait').innerHTML='영상 기능을 불러오지 못했어요.';return}
+  $('lv-wait').style.display='flex';$('lv-wait').innerHTML='<span>방송에 연결하는 중…</span>';
   try{
-    const j=await api('join',{kind:'live',id,name:S.nick||'시청자'});
-    const info=await api('info',{kind:'live',id},1);$('lv-by').textContent=info.by||'';$('lv-title').textContent=info.title||'';
-    const r=newRoom(liveChange);r.on(E.DataReceived,onData($('lv-chat')));
-    r.on(E.ParticipantDisconnected,p=>{if(p.identity.startsWith('host-')){$('lv-wait').style.display='flex';$('lv-wait').innerHTML='<b style="font-size:18px;color:#fff">방송이 끝났어요</b><a href="/#lives" class="sm" style="background:var(--red);color:#fff">다른 방송 보기</a>'}});
+    const j=await api('join',{kind:'live',id});
+    S.live={id,owner:j.by,following:j.following,followers:j.followers};
+    $('lv-by').textContent=j.by||'';$('lv-title').textContent=j.title||'';$('lv-likes').textContent=j.likes||0;paintFollow();
+    (j.chat||[]).forEach(m=>chatMsg($('lv-chat'),m));
+    const r=newRoom(liveChange,reason=>{const R=LK.DisconnectReason||{};
+      endWatch(reason===R.PARTICIPANT_REMOVED?'방송자가 나를 방송에서 내보냈어요':reason===R.ROOM_DELETED?'방송이 끝났어요':'연결이 끊겼어요')});
+    r.on(E.DataReceived,onData($('lv-chat')));
+    r.on(E.ParticipantDisconnected,p=>{if(p.identity.startsWith('host-'))endWatch('방송이 끝났어요')});
     S.room=r;S.kind='live';await r.connect(j.url,j.token);liveChange();
-    chatMsg($('lv-chat'),'','방송에 들어왔어요. 채팅은 닉네임을 정하면 쓸 수 있어요.',1);
-  }catch(e){$('lv-wait').innerHTML=`<b style="font-size:18px;color:#fff">${esc(e.message)}</b><a href="/#lives" class="sm" style="background:var(--red);color:#fff">방송 목록으로</a>`}}
-function liveChange(){const r=S.room;if(!r)return;const ps=[...r.remoteParticipants.values()];const host=ps.find(p=>p.identity.startsWith('host-'));
+    sysMsg($('lv-chat'),S.auth?'방송에 들어왔어요.':'방송에 들어왔어요. 채팅·좋아요·팔로우는 로그인하면 쓸 수 있어요.');
+  }catch(e){endWatch(e.message)}}
+function endWatch(text){$('lv-wait').style.display='flex';$('lv-wait').innerHTML=`<b style="font-size:18px;color:#fff">${esc(text)}</b><a href="/#lives" class="sm" style="background:var(--red);color:#fff">다른 방송 보기</a>`;$('lv-form').style.display=$('lv-gate').style.display='none'}
+function liveChange(){const r=S.room;if(!r||S.kind!=='live'||S.host)return;const ps=[...r.remoteParticipants.values()];const host=ps.find(p=>p.identity.startsWith('host-'));
   $('lv-vw').textContent=ps.filter(p=>!p.identity.startsWith('host-')).length+1+'명';
-  const t=host&&camPub(host)?.track;if(t&&!camPub(host).isMuted){t.attach($('lv-video'));$('lv-wait').style.display='none'}
+  const pub=host&&camPub(host),t=pub&&pub.track;if(t&&!pub.isMuted){t.attach($('lv-video'));$('lv-wait').style.display='none'}
   else if(host){$('lv-wait').style.display='flex';$('lv-wait').innerHTML='방송자가 카메라를 잠시 껐어요'}}
+function paintGate(){$('lv-form').style.display=S.auth?'flex':'none';$('lv-gate').style.display=S.auth?'none':'flex'}
+function paintFollow(){const l=S.live;if(!l)return;const b=$('lv-follow');b.textContent=l.following?'팔로잉':'팔로우';b.style.background=l.following?'var(--btn)':'var(--red)';$('lv-fc').textContent='팔로워 '+(l.followers||0)}
 $('lv-x').onclick=async()=>{await leave();location.href='/#lives'};
-$('lv-like').onclick=()=>{S.likes++;$('lv-likes').textContent=S.likes;send('like',{})};
-$('lv-form').onsubmit=e=>{e.preventDefault();const t=$('lv-in').value.trim();if(!t)return;
-  needNick('채팅에 보일 닉네임을 정해 주세요.',()=>{send('chat',{n:S.nick,t});chatMsg($('lv-chat'),S.nick,t);$('lv-in').value=''})};
+$('lv-gatebtn').onclick=()=>needLogin('채팅은 로그인한 사람만 쓸 수 있어요. 방송은 지금처럼 계속 볼 수 있어요.');
+$('lv-like').onclick=async()=>{if(!S.auth)return needLogin('좋아요를 누르려면 로그인해 주세요.');
+  try{const j=await api('like',{id:path[2]});if(j.n)$('lv-likes').textContent=j.n}catch(e){toast(e.message)}};
+$('lv-follow').onclick=async()=>{if(!S.auth)return needLogin('팔로우하려면 로그인해 주세요.');const l=S.live;if(!l)return;
+  try{const j=await api('follow',{target:l.owner,on:!l.following});l.following=j.following;l.followers=j.followers;paintFollow();toast(l.following?l.owner+'님을 팔로우했어요':'팔로우를 취소했어요')}catch(e){toast(e.message)}};
+$('lv-form').onsubmit=async e=>{e.preventDefault();const t=$('lv-in').value.trim();if(!t)return;if(!S.auth)return needLogin('채팅은 로그인한 사람만 쓸 수 있어요.');
+  $('lv-in').value='';try{const j=await api('chat',{id:path[2],text:t});chatMsg($('lv-chat'),j.msg)}catch(err){toast(err.message);if(!S.auth)paintGate()}};
 
 // ---------- 방송하기 ----------
 let micOn=true;
@@ -359,22 +462,22 @@ async function startPreview(){if(!LK){$('gl-wait').textContent='영상 기능을
 function stopPreview(){if(S.preview&&!S.publishing){S.preview.forEach(t=>t.stop());S.preview=null}}
 $('gl-mic').onclick=e=>{micOn=!micOn;e.currentTarget.innerHTML=svg(micOn?'mic':'micoff');e.currentTarget.classList.toggle('off',!micOn)};
 $('gl-flip').onclick=async()=>{const v=S.preview&&S.preview.find(t=>t.kind==='video');if(!v)return;S.face=S.face==='user'?'environment':'user';try{await v.restartTrack({facingMode:S.face});$('gl-video').classList.toggle('mirror',S.face==='user')}catch(e){}};
-$('gl-form').onsubmit=e=>{e.preventDefault();needNick('방송에 보일 닉네임을 정해 주세요.',goLive)};
+$('gl-form').onsubmit=e=>{e.preventDefault();if(!S.auth){S.next='golive';go('login');return}goLive()};
 async function goLive(){
   if(!S.preview){$('gl-msg').textContent='카메라가 켜져야 방송할 수 있어요.';return}
   const b=$('gl-go');b.disabled=true;$('gl-msg').textContent='';
   try{
-    const j=await api('create',{kind:'live',name:S.nick,title:$('gl-t').value.trim()});
-    S.host={id:j.id,hostKey:j.hostKey,kind:'live'};
+    const j=await api('create',{kind:'live',title:$('gl-t').value.trim()});
+    S.host={id:j.id,kind:'live'};S.seen.clear();
     const r=newRoom(()=>{$('oa-vw').textContent=S.room?S.room.remoteParticipants.size+'명':'0명';syncAV()});
-    r.on(E.DataReceived,onData($('oa-chat')));
-    r.on(E.ParticipantConnected,p=>chatMsg($('oa-chat'),'',(p.name||'시청자')+'님이 들어왔어요',1));
+    r.on(E.DataReceived,onData($('oa-chat'),true));
+    r.on(E.ParticipantConnected,p=>sysMsg($('oa-chat'),(p.name||'손님')+'님이 들어왔어요'));
     S.room=r;S.kind='live';S.publishing=true;await r.connect(j.url,j.token);
     for(const t of S.preview){if(t.kind==='audio'&&!micOn)t.mute();await r.localParticipant.publishTrack(t)}
-    S.preview=null;S.publishing=false;$('oa-chat').innerHTML='';chatMsg($('oa-chat'),'','방송을 시작했어요. 시청자 채팅이 여기에 떠요.',1);
+    S.preview=null;S.publishing=false;$('oa-chat').innerHTML='';sysMsg($('oa-chat'),'방송을 시작했어요. 채팅에서 이름을 누르면 강퇴·차단할 수 있어요.');
     attachSelf($('oa-video'));syncAV();go('onair');startClock();
     setTimeout(capture,3000);S.timers.push(setInterval(capture,20000));
-  }catch(err){S.publishing=false;$('gl-msg').textContent=err.message||'방송을 시작하지 못했어요.';await leave()}
+  }catch(err){S.publishing=false;S.host=null;$('gl-msg').textContent=err.message||'방송을 시작하지 못했어요.';await leave()}
   b.disabled=false}
 function attachSelf(v){const t=S.room&&camPub(S.room.localParticipant)?.videoTrack;if(t){t.attach(v);v.classList.add('self')}}
 function startClock(){const t0=Date.now(),p=n=>String(n).padStart(2,'0');S.timers.push(setInterval(()=>{const s=(Date.now()-t0)/1000|0;$('oa-clock').textContent=p(s/3600|0)+':'+p((s/60|0)%60)+':'+p(s%60)},1000))}
@@ -384,12 +487,24 @@ async function capture(){const v=$('oa-video');if(!S.room||!S.host||!v.videoWidt
   if(vr>W/H){sw=sh*W/H;sx=(v.videoWidth-sw)/2}else{sh=sw*H/W;sy=(v.videoHeight-sh)/2}
   cv.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,W,H);
   const thumb=cv.toDataURL('image/jpeg',.6);$('oa-thumb').src=thumb;
-  try{await api('thumb',{kind:'live',id:S.host.id,hostKey:S.host.hostKey,thumb});$('oa-cap').textContent='방금 캡처'}catch(e){$('oa-cap').textContent='캡처 저장 실패'}}
-$('oa-end').onclick=async()=>{const h=S.host;await leave();if(h)api('end',{kind:'live',id:h.id,hostKey:h.hostKey}).catch(()=>{});S.host=null;toast('방송을 종료했어요');go('lives')};
-$('oa-say').onclick=()=>{const box=document.createElement('form');box.className='foot';box.style.bottom='calc(96px + env(safe-area-inset-bottom))';
+  try{await api('thumb',{kind:'live',id:S.host.id,thumb});$('oa-cap').textContent='방금 캡처'}catch(e){$('oa-cap').textContent='캡처 저장 실패'}}
+$('oa-end').onclick=async()=>{const h=S.host;await leave();if(h)api('end',{kind:'live',id:h.id}).catch(()=>{});S.host=null;toast('방송을 종료했어요. 채팅 기록은 내 정보에서 볼 수 있어요.');go('lives')};
+$('oa-say').onclick=()=>{if($('oa-sayform'))return;const box=document.createElement('form');box.id='oa-sayform';box.className='foot';box.style.bottom='calc(96px + env(safe-area-inset-bottom))';
   box.innerHTML='<input class="pill" maxlength="100" placeholder="시청자에게 한마디" aria-label="채팅 입력"><button class="ic" style="background:var(--red)" aria-label="보내기">'+svg('send')+'</button>';
   $('v-onair').firstElementChild.append(box);const i=box.querySelector('input');i.focus();
-  box.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(t){send('chat',{n:S.nick,t});chatMsg($('oa-chat'),S.nick,t)}box.remove()}};
+  box.onsubmit=async e=>{e.preventDefault();const t=i.value.trim();box.remove();if(!t)return;try{const j=await api('chat',{id:S.host.id,text:t});chatMsg($('oa-chat'),j.msg,true)}catch(err){toast(err.message)}}};
+// 강퇴·차단
+function whoSheet(identity,name){const guest=identity.startsWith('g-');
+  openSheet(name,guest?'로그인하지 않은 손님이라 강퇴만 할 수 있어요. 다시 들어올 수는 있어요.':'강퇴하면 지금 방송에서 내보내요. 차단하면 앞으로 내 방송을 보거나 채팅할 수 없어요.',
+    `<div class="row" style="gap:10px"><button class="btn g" style="height:52px;font-size:16px;border-radius:14px" data-do="kick" data-id="${esc(identity)}">강퇴</button>${guest?'':`<button class="btn" style="height:52px;font-size:16px;border-radius:14px;background:var(--end);color:#fff" data-do="ban" data-id="${esc(identity)}">차단</button>`}</div>`)}
+$('oa-chat').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b)whoSheet(b.dataset.who,b.dataset.name)});
+$('oa-chat').style.pointerEvents='auto';
+$('oa-people').onclick=()=>{const ps=S.room?[...S.room.remoteParticipants.values()]:[];
+  openSheet('시청자 '+ps.length+'명',ps.length?'이름을 누르면 강퇴하거나 차단할 수 있어요.':'아직 들어온 시청자가 없어요.',
+    ps.map(p=>`<div class="li"><div class="grow" style="font-weight:500">${esc(p.name||'손님')}${p.identity.startsWith('g-')?' <span style="font-size:12px;color:var(--mute)">손님</span>':''}</div><button class="sm" data-pick="${esc(p.identity)}" data-name="${esc(p.name||'손님')}">관리</button></div>`).join(''))};
+$('ac-body').addEventListener('click',async e=>{const pk=e.target.closest('[data-pick]'),d=e.target.closest('[data-do]');
+  if(pk)whoSheet(pk.dataset.pick,pk.dataset.name);
+  if(d){d.disabled=true;try{await api(d.dataset.do,{id:S.host.id,identity:d.dataset.id});$('act-sheet').classList.remove('on');toast(d.dataset.do==='ban'?'차단했어요. 내 정보에서 풀 수 있어요.':'방송에서 내보냈어요')}catch(err){toast(err.message);d.disabled=false}}});
 
 // ---------- 비밀방 만들기 ----------
 let MAX=4;
@@ -457,7 +572,7 @@ $('rm-leave').onclick=async()=>{await leave();location.href='/'};
 addEventListener('hashchange',()=>{if(S.host&&S.host.kind==='room'){const h=store.get('lr-host',{});h[S.host.id]=S.host.hostKey;store.set('lr-host',h)}});
 addEventListener('beforeunload',()=>{if(S.room)S.room.disconnect()});
 
-paintNick();route();
+paintAuth();route();
 if(!LK)toast('영상 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
 }
 </script>
