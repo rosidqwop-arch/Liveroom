@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>라이브룸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.20.2/dist/livekit-client.umd.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0E0F13;--card:#17181F;--card2:#1C1E27;--line:#2A2D38;--btn:#262833;--ink:#F2F3F7;--sub:#A4A8B6;--mute:#7A7F90;--red:#FF4D5E;--end:#E5394A;--pur:#6C5CE7;--pur2:#B3A8FF}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#07080A;color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--pur2);outline-offset:2px}
+.app{position:relative;max-width:480px;min-height:100dvh;margin:0 auto;background:var(--bg);overflow:hidden}
+section{display:none;min-height:100dvh;flex-direction:column}
+section.on{display:flex}
+.pad{padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));gap:20px}
+.top{display:flex;align-items:center;gap:8px}
+.back{width:44px;height:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer}
+.h{font-size:18px;font-weight:700}
+.big{font-size:26px;font-weight:800;line-height:1.3;letter-spacing:-.5px;margin:0}
+.sub{font-size:14px;color:var(--sub);margin:0}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:13px;color:var(--sub)}
+.in{height:52px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%}
+.in:focus{border-color:var(--pur);outline:none}
+.row{display:flex;gap:8px;align-items:center}
+.msg{font-size:13px;min-height:18px;color:#FF8A95}
+.btn{height:56px;border-radius:16px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:800;cursor:pointer;width:100%}
+.btn:disabled{opacity:.6;cursor:wait}
+.w{background:var(--ink);color:#0E0F13}.p{background:var(--pur);color:#fff}.r{background:var(--red);color:#fff}.g{background:var(--btn);color:var(--ink)}
+.sm{height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--btn);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.card{padding:20px;border-radius:20px;background:var(--card);display:flex;flex-direction:column;gap:14px}
+.grow{flex-grow:1}
+.ic{width:52px;height:52px;border-radius:26px;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;background:var(--btn)}
+.ic.off{background:var(--end)}
+i{display:inline-flex;font-style:normal}i svg{display:block}
+.mode{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:20px;color:#fff}
+.mode .t{font-size:20px;font-weight:800}.mode .d{font-size:14px;opacity:.92}
+.sq{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;flex:none}
+nav{display:flex;justify-content:space-around;padding:10px 0 calc(16px + env(safe-area-inset-bottom));border-top:1px solid #1F2129;margin:auto -20px 0}
+nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--sub);min-width:64px;padding:4px}
+nav .cur{color:var(--ink)}
+.lg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+.lt{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#22242D;display:flex;align-items:center;justify-content:center;color:#4A4E5C}
+.lt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;font-size:10px;font-weight:800;color:#fff;padding:3px 6px;border-radius:5px;background:rgba(0,0,0,.55)}
+.stage{position:relative;flex-grow:1;background:#000;min-height:100dvh}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+.wait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);font-size:14px;text-align:center;padding:24px}
+.bar{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;gap:8px;z-index:2}
+.glass{background:rgba(0,0,0,.45)}
+.tag{font-size:12px;font-weight:800;padding:5px 9px;border-radius:7px;display:inline-flex;gap:4px;align-items:center}
+.chat{position:absolute;left:16px;right:80px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;max-height:40%;overflow:hidden;justify-content:flex-end;z-index:2}
+.bub{align-self:flex-start;max-width:100%;padding:6px 12px;border-radius:14px;background:rgba(0,0,0,.5);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.bub b{color:#FFB3BA;margin-right:6px}.bub.sys{background:rgba(108,92,231,.85);font-size:12px}
+.foot{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;z-index:2}
+.pill{flex-grow:1;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.5);padding:0 18px;font-size:16px}
+.heart{position:absolute;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;z-index:2}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheetbg.on{display:flex}
+.sheet{width:100%;max-width:480px;padding:26px 20px calc(28px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--card);display:flex;flex-direction:column;gap:12px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.tg{width:52px;height:30px;border-radius:15px;border:0;padding:3px;display:flex;background:#3A3D4C;cursor:pointer;flex:none}
+.tg span{width:24px;height:24px;border-radius:12px;background:#fff}
+.tg[aria-checked=true]{justify-content:flex-end;background:var(--pur)}
+.tiles{flex-grow:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;min-height:420px}
+.tiles.one{grid-template-columns:1fr}
+.tile{position:relative;border-radius:18px;background:var(--card2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.talk{outline:2px solid #8B7CFF;outline-offset:-2px}
+.av{width:64px;height:64px;border-radius:32px;background:var(--pur);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff}
+.nm{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6);font-size:12px;z-index:1}
+.ctl{display:flex;justify-content:center;gap:14px}
+.toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#0E0F13;padding:10px 18px;border-radius:99px;font-size:14px;font-weight:700;display:none;z-index:20;max-width:90vw;text-align:center}
+.note{font-size:12px;color:var(--mute);line-height:1.5}
+.preview{position:absolute;inset:0 0 auto 0;height:58%;background:#17181E}
+.preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- 홈 -->
+<section id="v-home" class="pad" style="padding-bottom:0;gap:22px">
+  <div class="row" style="justify-content:space-between">
+    <div style="font-size:22px;font-weight:800">라이브룸</div>
+    <button class="sm" id="h-nick" style="border-radius:22px"></button>
+  </div>
+  <h1 class="big">오늘은 어떻게<br>연결할까요?</h1>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <a class="mode" href="#lives" style="background:var(--red)"><div class="sq"><i data-i="cast"></i></div><div><div class="t">1인 방송</div><div class="d">지금 방송 중인 채널 보기, 직접 방송하기</div></div></a>
+    <a class="mode" href="#create" style="background:var(--pur)"><div class="sq"><i data-i="lock"></i></div><div><div class="t">비밀방</div><div class="d">링크를 받은 사람만 들어오는 최대 4인 화상 통화</div></div></a>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="row" style="justify-content:space-between"><div style="font-size:16px;font-weight:700">지금 방송 중</div><a href="#lives" style="font-size:13px;color:var(--sub);padding:8px 0">전체 보기</a></div>
+    <div class="lg" id="h-lives"></div>
+  </div>
+  <nav><a href="#home" class="cur"><i data-i="home"></i>홈</a><a href="#lives"><i data-i="cast"></i>방송</a><a href="#create"><i data-i="lock"></i>비밀방</a></nav>
+</section>
+
+<!-- 방송 목록 -->
+<section id="v-lives" class="pad" style="padding-bottom:0">
+  <div class="row" style="justify-content:space-between"><div class="row"><a class="back" href="#home" aria-label="홈으로"><i data-i="back"></i></a><div class="h">1인 방송</div></div><a href="#golive" class="sm" style="border-radius:22px;background:var(--red);color:#fff">방송하기</a></div>
+  <div><h1 class="big" style="font-size:24px">지금 방송 중</h1><p class="sub">썸네일은 방송 화면을 20초마다 캡처해서 보여 줘요.</p></div>
+  <div class="lg" id="lv-grid"></div>
+  <nav><a href="#home"><i data-i="home"></i>홈</a><a href="#lives" class="cur"><i data-i="cast"></i>방송</a><a href="#create"><i data-i="lock"></i>비밀방</a></nav>
+</section>
+
+<!-- 방송 시청 -->
+<section id="v-live"><div class="stage">
+  <video id="lv-video" autoplay playsinline></video>
+  <div class="wait" id="lv-wait"><span>방송에 연결하는 중…</span></div>
+  <div class="bar">
+    <div class="row glass" style="padding:6px 12px;border-radius:99px;max-width:60%"><div><div style="font-size:13px;font-weight:700" id="lv-by"></div><div style="font-size:11px;color:#C9CCD6;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="lv-title"></div></div></div>
+    <div class="grow"></div>
+    <button class="ic glass" id="lv-x" aria-label="나가기"><i data-i="x"></i></button>
+  </div>
+  <div class="row" style="position:absolute;top:calc(74px + env(safe-area-inset-top));left:16px;z-index:2"><span class="tag" style="background:var(--red)">LIVE</span><span class="tag glass"><i data-i="eye"></i><span id="lv-vw">0명</span></span><button class="tag" id="lv-sound" style="display:none;background:var(--ink);color:#0E0F13;border:0;cursor:pointer">소리 켜기</button></div>
+  <div class="chat" id="lv-chat" aria-live="polite"></div>
+  <div class="heart"><button class="ic glass" id="lv-like" aria-label="좋아요"><i data-i="heart"></i></button><span id="lv-likes">0</span></div>
+  <form class="foot" id="lv-form"><label for="lv-in" style="position:absolute;width:1px;height:1px;overflow:hidden">채팅 입력</label><input class="pill" id="lv-in" maxlength="100" placeholder="채팅을 입력하세요" autocomplete="off"><button class="ic" style="background:var(--red)" aria-label="보내기"><i data-i="send"></i></button></form>
+</div></section>
+
+<!-- 방송 준비 -->
+<section id="v-golive"><div class="stage" style="background:#17181E">
+  <div class="preview"><video id="gl-video" class="mirror" autoplay playsinline muted></video><div class="wait" id="gl-wait">카메라를 켜는 중…</div></div>
+  <div class="bar"><a href="#lives" class="ic glass" aria-label="닫기"><i data-i="x"></i></a><div class="grow"></div><button class="ic glass" id="gl-flip" aria-label="카메라 전환"><i data-i="flip"></i></button><button class="ic glass" id="gl-mic" aria-label="마이크 켜기/끄기"><i data-i="mic"></i></button></div>
+  <form id="gl-form" style="position:absolute;left:0;right:0;bottom:0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--bg);display:flex;flex-direction:column;gap:14px">
+    <div class="h">방송 준비</div>
+    <div class="fld"><label for="gl-t">방송 제목</label><input class="in" id="gl-t" maxlength="30" placeholder="시청자에게 보일 제목"></div>
+    <div class="msg" id="gl-msg" role="alert"></div>
+    <button class="btn r" id="gl-go"><i data-i="cast"></i>방송 시작</button>
+  </form>
+</div></section>
+
+<!-- 방송 중 -->
+<section id="v-onair"><div class="stage">
+  <video id="oa-video" class="mirror" autoplay playsinline muted></video>
+  <div class="bar"><span class="tag" style="background:var(--red)">LIVE</span><span class="tag glass" id="oa-clock" style="font-variant-numeric:tabular-nums">00:00:00</span><span class="tag glass"><i data-i="eye"></i><span id="oa-vw">0명</span></span><div class="grow"></div><button class="sm" id="oa-end" style="border-radius:22px;background:var(--end)">종료</button></div>
+  <div class="row glass" style="position:absolute;top:calc(72px + env(safe-area-inset-top));left:16px;padding:6px 8px 6px 6px;border-radius:12px;z-index:2"><img id="oa-thumb" alt="목록에 보이는 내 썸네일" style="width:36px;height:48px;border-radius:6px;object-fit:cover;background:#22242D"><span style="font-size:11px;line-height:1.4;color:#C9CCD6">목록 썸네일<br><b style="color:#fff" id="oa-cap">곧 캡처해요</b></span></div>
+  <div class="chat" id="oa-chat" style="right:16px"></div>
+  <div class="foot glass" style="justify-content:space-around;padding:10px;border-radius:24px">
+    <button class="ic" data-mic aria-label="마이크 켜기/끄기"><i data-i="mic"></i></button>
+    <button class="ic" data-cam aria-label="카메라 켜기/끄기"><i data-i="cam"></i></button>
+    <button class="ic" data-flip aria-label="카메라 전환"><i data-i="flip"></i></button>
+    <button class="ic" id="oa-say" aria-label="채팅 쓰기"><i data-i="chat"></i></button>
+  </div>
+</div></section>
+
+<!-- 비밀방 만들기 -->
+<section id="v-create" class="pad">
+  <div class="top"><a class="back" href="#home" aria-label="뒤로"><i data-i="back"></i></a><div class="h">비밀방</div></div>
+  <div style="display:flex;flex-direction:column;gap:10px"><h1 class="big">링크만 있으면<br>바로 통화해요</h1><p class="sub">가입 없이 누구나 방을 열 수 있어요. 링크를 받은 사람만 들어올 수 있고, 최대 4명까지 함께해요.</p></div>
+  <button class="btn p" id="cr-quick" style="height:64px;font-size:18px"><i data-i="lock"></i>비밀방 바로 만들기</button>
+  <details class="card" style="gap:0">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;min-height:28px">방 설정 바꾸기 <span style="font-weight:400;color:var(--sub);font-size:13px">(선택)</span></summary>
+    <form id="cr-form" style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
+      <div class="fld"><label for="cr-n">방 이름</label><input class="in" id="cr-n" maxlength="20" placeholder="비워 두면 '비밀방'" style="background:var(--bg)"></div>
+      <div class="row" style="justify-content:space-between;min-height:44px"><div><div style="font-size:15px;font-weight:500">비밀번호 걸기</div><div style="font-size:12px;color:var(--sub)">링크가 퍼질까 걱정될 때만</div></div><button type="button" class="tg" role="switch" aria-checked="false" aria-label="비밀번호 걸기" id="cr-pw"><span></span></button></div>
+      <div class="fld" id="cr-pwbox" style="display:none"><label for="cr-pwin">방 비밀번호</label><input class="in" id="cr-pwin" maxlength="12" placeholder="4자 이상" style="background:var(--bg)"></div>
+      <div class="row" style="justify-content:space-between;min-height:44px"><span style="font-size:15px;font-weight:500">최대 인원</span><div class="row"><button type="button" class="sm" style="width:44px;justify-content:center;padding:0" id="cr-minus" aria-label="줄이기">−</button><span id="cr-max" style="width:40px;text-align:center;font-weight:700">4명</span><button type="button" class="sm" style="width:44px;justify-content:center;padding:0" id="cr-plus" aria-label="늘리기">+</button></div></div>
+      <button class="btn p" style="height:52px;font-size:16px;border-radius:14px">이 설정으로 만들기</button>
+    </form>
+  </details>
+  <div class="msg" id="cr-msg" role="alert"></div>
+</section>
+
+<!-- 초대 -->
+<section id="v-invite" class="pad">
+  <div class="top"><a class="back" href="#create" aria-label="뒤로"><i data-i="back"></i></a><div class="h">친구 초대하기</div></div>
+  <div><h1 class="big" style="font-size:24px">방이 열렸어요</h1><p class="sub">링크를 보내면 받은 사람은 닉네임만 적고 바로 들어와요.</p></div>
+  <div class="card">
+    <div class="row" style="font-size:13px;color:var(--pur2);font-weight:700;gap:6px"><i data-i="lock"></i><span id="iv-name"></span></div>
+    <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;font-weight:700;overflow-wrap:anywhere" id="iv-link"></div>
+    <div class="row"><button class="btn p" id="iv-copy" style="height:52px;font-size:16px;border-radius:14px">링크 복사</button><button class="btn g" id="iv-share" style="height:52px;font-size:16px;border-radius:14px;display:none">공유하기</button></div>
+    <p class="note" style="margin:0">링크 끝의 문자는 무작위라 다른 사람이 짐작할 수 없어요. 아무도 없는 방은 5분 뒤 자동으로 닫혀요.</p>
+  </div>
+  <div class="grow"></div>
+  <button class="btn p" id="iv-go">먼저 들어가 있기</button>
+</section>
+
+<!-- 입장 -->
+<section id="v-enter" class="pad">
+  <div class="top"><a class="back" href="/" aria-label="닫기"><i data-i="x"></i></a></div>
+  <div><div class="row" style="font-size:13px;color:var(--pur2);font-weight:700;gap:6px"><i data-i="lock"></i>비밀방</div><h1 class="big" style="font-size:24px;margin-top:6px" id="en-name">방 정보를 불러오는 중…</h1><p class="sub" id="en-sub"></p></div>
+  <form id="en-form" style="display:flex;flex-direction:column;gap:14px;flex-grow:1">
+    <div class="fld"><label for="en-nick">닉네임</label><input class="in" id="en-nick" maxlength="10" placeholder="방에서 보일 이름" autocomplete="nickname"></div>
+    <div class="fld" id="en-pwbox" style="display:none"><label for="en-pw">방 비밀번호</label><input class="in" id="en-pw" maxlength="12" placeholder="방장에게 받은 비밀번호"></div>
+    <div class="msg" id="en-msg" role="alert"></div>
+    <div class="grow"></div>
+    <p class="note" style="text-align:center;margin:0">입장하면 카메라와 마이크 사용 허락을 물어봐요.</p>
+    <button class="btn p" id="en-go">입장하기</button>
+  </form>
+</section>
+
+<!-- 비밀방 통화 -->
+<section id="v-room" style="padding:calc(16px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));gap:14px">
+  <div class="row" style="padding:0 6px;gap:10px">
+    <div class="sq" style="width:36px;height:36px;border-radius:12px;background:#2A2550;color:var(--pur2)"><i data-i="lock"></i></div>
+    <div class="grow"><div style="font-size:16px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="rm-name"></div><div style="font-size:12px;color:var(--sub)" id="rm-sub"></div></div>
+    <button class="sm" id="rm-sound" style="display:none;background:var(--ink);color:#0E0F13">소리 켜기</button>
+    <button class="sm" id="rm-lock" style="display:none">잠그기</button>
+    <button class="sm" id="rm-copy" style="background:var(--pur);color:#fff">초대</button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="ctl">
+    <button class="ic" data-mic aria-label="마이크 켜기/끄기" style="width:56px;height:56px;border-radius:28px"><i data-i="mic"></i></button>
+    <button class="ic" data-cam aria-label="카메라 켜기/끄기" style="width:56px;height:56px;border-radius:28px"><i data-i="cam"></i></button>
+    <button class="ic" data-flip aria-label="카메라 전환" style="width:56px;height:56px;border-radius:28px"><i data-i="flip"></i></button>
+    <button class="ic" id="rm-leave" style="width:72px;height:56px;border-radius:28px;background:var(--end)" aria-label="나가기"><i data-i="hang"></i></button>
+  </div>
+</section>
+
+</div>
+
+<div class="sheetbg" id="nick-sheet"><form class="sheet" id="nick-form" role="dialog" aria-modal="true" aria-labelledby="ns-t">
+  <div id="ns-t" style="font-size:20px;font-weight:800">닉네임을 정해 주세요</div>
+  <p class="sub" id="ns-d">방송과 채팅에서 이 이름이 보여요.</p>
+  <label for="ns-in" style="position:absolute;width:1px;height:1px;overflow:hidden">닉네임</label>
+  <input class="in" id="ns-in" maxlength="10" placeholder="2~10자" autocomplete="nickname">
+  <div class="msg" id="ns-msg"></div>
+  <button class="btn w" style="height:52px;font-size:16px;border-radius:14px">확인</button>
+  <button type="button" class="btn" id="ns-x" style="height:44px;background:none;color:var(--sub);font-size:14px;font-weight:500">취소</button>
+</form></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const P={back:'<path d="M15 18l-6-6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+cast:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+cam:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',camoff:'<path d="M2 2l20 20M16 16v1a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h3m4 0h5a1 1 0 0 1 1 1v3l6-3v10"/>',
+mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+micoff:'<path d="M2 2l20 20M9 9v3a3 3 0 0 0 5 2M15 9.3V5a3 3 0 0 0-6-1M19 11a7 7 0 0 1-1 3.5M5 11a7 7 0 0 0 11 5.7M12 18v4"/>',
+flip:'<path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
+heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z" fill="#FF4D5E" stroke="#FF4D5E"/>',
+hang:'<path d="M3 15c5-4 13-4 18 0l-2 3-4-1v-3a9 9 0 0 0-6 0v3l-4 1z"/>'};
+const svg=(n,s=20,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+document.querySelectorAll('i[data-i]').forEach(e=>e.innerHTML=svg(e.dataset.i));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+const LK=window.LivekitClient;
+const S={nick:store.get('lr-nick',''),room:null,kind:'',info:null,host:null,timers:[],preview:null,face:'user',likes:0,lives:[]};
+
+async function api(action,data,get){
+  const opt=get?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})};
+  const url=get?'/api/rooms?'+new URLSearchParams({action,...data}):'/api/rooms';
+  let r,j;try{r=await fetch(url,opt);j=await r.json()}catch(e){throw new Error('서버에 연결하지 못했어요.')}
+  if(!r.ok)throw new Error(j.error||'문제가 생겼어요.');return j}
+
+// ---------- 화면 이동 ----------
+const VIEWS=['home','lives','live','golive','onair','create','invite','enter','room'];
+const path=location.pathname.match(/^\/(r|live)\/([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\/?$/);
+function view(v){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));window.scrollTo(0,0)}
+function route(){
+  let v=location.hash.slice(1);
+  if(path&&!v)v=path[1]==='r'?'enter':'live';
+  if(!VIEWS.includes(v))v='home';
+  if((v==='room'||v==='onair')&&!S.room)v='home';
+  if(v==='invite'&&!S.host)v='create';
+  if(v!=='golive')stopPreview();
+  view(v);
+  ({home:loadLives,lives:loadLives,golive:startPreview,enter:loadEnter,live:watch})[v]?.();
+}
+addEventListener('hashchange',route);
+const go=v=>{location.hash=v};
+
+// ---------- 닉네임 ----------
+let nickCb=null;
+function needNick(why,cb){if(S.nick)return cb();nickCb=cb;$('ns-d').textContent=why;$('ns-in').value='';$('ns-msg').textContent='';$('nick-sheet').classList.add('on');setTimeout(()=>$('ns-in').focus(),50)}
+$('nick-form').onsubmit=e=>{e.preventDefault();const n=$('ns-in').value.trim();if(n.length<2){$('ns-msg').textContent='2자 이상 적어 주세요.';return}
+  S.nick=n;store.set('lr-nick',n);$('nick-sheet').classList.remove('on');paintNick();const cb=nickCb;nickCb=null;cb&&cb()};
+$('ns-x').onclick=()=>{$('nick-sheet').classList.remove('on');nickCb=null};
+function paintNick(){$('h-nick').textContent=S.nick?S.nick+' · 이름 바꾸기':'닉네임 정하기'}
+$('h-nick').onclick=()=>{const old=S.nick;S.nick='';needNick('방송과 채팅에서 이 이름이 보여요.',()=>{});if(!S.nick)S.nick=old;$('ns-in').value=old};
+
+// ---------- 방송 목록 ----------
+const okThumb=t=>typeof t==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t);
+const ago=ts=>{if(!ts)return '캡처 대기';const s=Math.max(0,Math.round((Date.now()-ts)/1000));return s<5?'방금 캡처':s<60?s+'초 전 캡처':Math.round(s/60)+'분 전 캡처'};
+const card=l=>`<a href="/live/${esc(l.id)}" style="display:flex;flex-direction:column;gap:6px"><div class="lt">${okThumb(l.thumb)?`<img src="${l.thumb}" alt="">`:svg('user',40)}<span class="badge" style="top:8px;left:8px;background:var(--red)">LIVE</span><span class="badge" style="left:6px;bottom:6px">${Number(l.viewers)||0}명</span><span class="badge" style="right:6px;bottom:6px">${ago(l.ts)}</span></div><div style="font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(l.title)}</div><div style="font-size:12px;color:var(--sub)">${esc(l.by)}</div></a>`;
+const empty='<div class="card" style="grid-column:1/-1;align-items:center;text-align:center"><div style="font-weight:700">지금 방송 중인 사람이 없어요</div><a href="#golive" class="sm" style="background:var(--red);color:#fff">첫 방송 시작하기</a></div>';
+async function loadLives(){
+  try{const j=await api('lives',{},1);S.lives=(j.lives||[]).sort((a,b)=>b.viewers-a.viewers)}catch(e){S.lives=null}
+  const html=S.lives===null?'<div class="note" style="grid-column:1/-1">방송 목록을 불러오지 못했어요.</div>':S.lives.length?S.lives.map(card).join(''):empty;
+  $('lv-grid').innerHTML=html;$('h-lives').innerHTML=S.lives&&S.lives.length?S.lives.slice(0,2).map(card).join(''):html}
+setInterval(()=>{if($('v-home').classList.contains('on')||$('v-lives').classList.contains('on'))loadLives()},15000);
+
+// ---------- 공통: LiveKit 연결 ----------
+const E=LK?LK.RoomEvent:{};
+function clearTimers(){S.timers.forEach(clearInterval);S.timers=[]}
+async function leave(){clearTimers();const r=S.room;S.room=null;if(r){try{await r.disconnect()}catch(e){}}document.querySelectorAll('audio[data-lk]').forEach(a=>a.remove())}
+function newRoom(onChange){
+  const r=new LK.Room({adaptiveStream:true,dynacast:true});
+  r.on(E.TrackSubscribed,(t)=>{if(t.kind==='audio'){const a=t.attach();a.dataset.lk=1;a.hidden=true;document.body.append(a)}onChange()})
+   .on(E.TrackUnsubscribed,(t)=>{if(t.kind==='audio')t.detach().forEach(a=>a.remove());onChange()});
+  [E.ParticipantConnected,E.ParticipantDisconnected,E.TrackMuted,E.TrackUnmuted,E.LocalTrackPublished,E.LocalTrackUnpublished,E.ActiveSpeakersChanged].forEach(ev=>r.on(ev,onChange));
+  r.on(E.AudioPlaybackStatusChanged,()=>{const show=!r.canPlaybackAudio;$('rm-sound').style.display=$('lv-sound').style.display=show?'inline-flex':'none'});
+  r.on(E.Disconnected,()=>{if(S.room===r){S.room=null;clearTimers();toast('연결이 끊겼어요');setTimeout(()=>location.href='/',1200)}});
+  return r}
+$('rm-sound').onclick=$('lv-sound').onclick=async()=>{try{await S.room.startAudio()}catch(e){}$('rm-sound').style.display=$('lv-sound').style.display='none'};
+const camPub=p=>p.getTrackPublication(LK.Track.Source.Camera);
+function syncAV(){const lp=S.room&&S.room.localParticipant;if(!lp)return;
+  document.querySelectorAll('[data-mic]').forEach(b=>{b.classList.toggle('off',!lp.isMicrophoneEnabled);b.innerHTML=svg(lp.isMicrophoneEnabled?'mic':'micoff')});
+  document.querySelectorAll('[data-cam]').forEach(b=>{b.classList.toggle('off',!lp.isCameraEnabled);b.innerHTML=svg(lp.isCameraEnabled?'cam':'camoff')})}
+document.addEventListener('click',async e=>{const lp=S.room&&S.room.localParticipant;if(!lp)return;
+  try{
+    if(e.target.closest('[data-mic]')){await lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled);syncAV()}
+    if(e.target.closest('[data-cam]')){await lp.setCameraEnabled(!lp.isCameraEnabled);syncAV();if(S.kind==='live')attachSelf($('oa-video'))}
+    if(e.target.closest('[data-flip]')){const t=camPub(lp)?.videoTrack;if(!t)return;S.face=S.face==='user'?'environment':'user';await t.restartTrack({facingMode:S.face});document.querySelectorAll('.self').forEach(v=>v.classList.toggle('mirror',S.face==='user'))}
+  }catch(err){toast('카메라나 마이크를 바꾸지 못했어요')}});
+const chatMsg=(box,name,text,sys)=>{const d=document.createElement('div');d.className='bub'+(sys?' sys':'');if(sys)d.textContent=text;else{const b=document.createElement('b');b.textContent=name;d.append(b,document.createTextNode(text))}
+  box.append(d);while(box.children.length>30)box.firstChild.remove()};
+const enc=new TextEncoder(),dec=new TextDecoder();
+const send=(topic,obj)=>S.room&&S.room.localParticipant.publishData(enc.encode(JSON.stringify(obj)),{reliable:true,topic}).catch(()=>{});
+function onData(box){return (payload,participant,kind,topic)=>{let m;try{m=JSON.parse(dec.decode(payload))}catch(e){return}
+  if(topic==='chat'&&m&&typeof m.t==='string')chatMsg(box,String(m.n||participant?.name||'시청자').slice(0,10),m.t.slice(0,100));
+  if(topic==='like'){S.likes++;$('lv-likes').textContent=S.likes}}}
+
+// ---------- 방송 시청 ----------
+async function watch(){
+  if(!path||path[1]!=='live'){go('lives');return}
+  const id=path[2];$('lv-chat').innerHTML='';
+  if(!LK){$('lv-wait').innerHTML='영상 기능을 불러오지 못했어요.';return}
+  try{
+    const j=await api('join',{kind:'live',id,name:S.nick||'시청자'});
+    const info=await api('info',{kind:'live',id},1);$('lv-by').textContent=info.by||'';$('lv-title').textContent=info.title||'';
+    const r=newRoom(liveChange);r.on(E.DataReceived,onData($('lv-chat')));
+    r.on(E.ParticipantDisconnected,p=>{if(p.identity.startsWith('host-')){$('lv-wait').style.display='flex';$('lv-wait').innerHTML='<b style="font-size:18px;color:#fff">방송이 끝났어요</b><a href="/#lives" class="sm" style="background:var(--red);color:#fff">다른 방송 보기</a>'}});
+    S.room=r;S.kind='live';await r.connect(j.url,j.token);liveChange();
+    chatMsg($('lv-chat'),'','방송에 들어왔어요. 채팅은 닉네임을 정하면 쓸 수 있어요.',1);
+  }catch(e){$('lv-wait').innerHTML=`<b style="font-size:18px;color:#fff">${esc(e.message)}</b><a href="/#lives" class="sm" style="background:var(--red);color:#fff">방송 목록으로</a>`}}
+function liveChange(){const r=S.room;if(!r)return;const ps=[...r.remoteParticipants.values()];const host=ps.find(p=>p.identity.startsWith('host-'));
+  $('lv-vw').textContent=ps.filter(p=>!p.identity.startsWith('host-')).length+1+'명';
+  const t=host&&camPub(host)?.track;if(t&&!camPub(host).isMuted){t.attach($('lv-video'));$('lv-wait').style.display='none'}
+  else if(host){$('lv-wait').style.display='flex';$('lv-wait').innerHTML='방송자가 카메라를 잠시 껐어요'}}
+$('lv-x').onclick=async()=>{await leave();location.href='/#lives'};
+$('lv-like').onclick=()=>{S.likes++;$('lv-likes').textContent=S.likes;send('like',{})};
+$('lv-form').onsubmit=e=>{e.preventDefault();const t=$('lv-in').value.trim();if(!t)return;
+  needNick('채팅에 보일 닉네임을 정해 주세요.',()=>{send('chat',{n:S.nick,t});chatMsg($('lv-chat'),S.nick,t);$('lv-in').value=''})};
+
+// ---------- 방송하기 ----------
+let micOn=true;
+async function startPreview(){if(!LK){$('gl-wait').textContent='영상 기능을 불러오지 못했어요.';return}
+  if(S.preview)return;$('gl-wait').style.display='flex';$('gl-wait').textContent='카메라를 켜는 중…';
+  try{S.preview=await LK.createLocalTracks({audio:true,video:{facingMode:S.face}});const v=S.preview.find(t=>t.kind==='video');v.attach($('gl-video'));$('gl-wait').style.display='none'}
+  catch(e){$('gl-wait').textContent='카메라와 마이크 사용을 허락해 주세요. 주소창 옆 자물쇠에서 바꿀 수 있어요.'}}
+function stopPreview(){if(S.preview&&!S.publishing){S.preview.forEach(t=>t.stop());S.preview=null}}
+$('gl-mic').onclick=e=>{micOn=!micOn;e.currentTarget.innerHTML=svg(micOn?'mic':'micoff');e.currentTarget.classList.toggle('off',!micOn)};
+$('gl-flip').onclick=async()=>{const v=S.preview&&S.preview.find(t=>t.kind==='video');if(!v)return;S.face=S.face==='user'?'environment':'user';try{await v.restartTrack({facingMode:S.face});$('gl-video').classList.toggle('mirror',S.face==='user')}catch(e){}};
+$('gl-form').onsubmit=e=>{e.preventDefault();needNick('방송에 보일 닉네임을 정해 주세요.',goLive)};
+async function goLive(){
+  if(!S.preview){$('gl-msg').textContent='카메라가 켜져야 방송할 수 있어요.';return}
+  const b=$('gl-go');b.disabled=true;$('gl-msg').textContent='';
+  try{
+    const j=await api('create',{kind:'live',name:S.nick,title:$('gl-t').value.trim()});
+    S.host={id:j.id,hostKey:j.hostKey,kind:'live'};
+    const r=newRoom(()=>{$('oa-vw').textContent=S.room?S.room.remoteParticipants.size+'명':'0명';syncAV()});
+    r.on(E.DataReceived,onData($('oa-chat')));
+    r.on(E.ParticipantConnected,p=>chatMsg($('oa-chat'),'',(p.name||'시청자')+'님이 들어왔어요',1));
+    S.room=r;S.kind='live';S.publishing=true;await r.connect(j.url,j.token);
+    for(const t of S.preview){if(t.kind==='audio'&&!micOn)t.mute();await r.localParticipant.publishTrack(t)}
+    S.preview=null;S.publishing=false;$('oa-chat').innerHTML='';chatMsg($('oa-chat'),'','방송을 시작했어요. 시청자 채팅이 여기에 떠요.',1);
+    attachSelf($('oa-video'));syncAV();go('onair');startClock();
+    setTimeout(capture,3000);S.timers.push(setInterval(capture,20000));
+  }catch(err){S.publishing=false;$('gl-msg').textContent=err.message||'방송을 시작하지 못했어요.';await leave()}
+  b.disabled=false}
+function attachSelf(v){const t=S.room&&camPub(S.room.localParticipant)?.videoTrack;if(t){t.attach(v);v.classList.add('self')}}
+function startClock(){const t0=Date.now(),p=n=>String(n).padStart(2,'0');S.timers.push(setInterval(()=>{const s=(Date.now()-t0)/1000|0;$('oa-clock').textContent=p(s/3600|0)+':'+p((s/60|0)%60)+':'+p(s%60)},1000))}
+const cv=document.createElement('canvas');cv.width=96;cv.height=128;
+async function capture(){const v=$('oa-video');if(!S.room||!S.host||!v.videoWidth)return;
+  const W=96,H=128,vr=v.videoWidth/v.videoHeight;let sw=v.videoWidth,sh=v.videoHeight,sx=0,sy=0;
+  if(vr>W/H){sw=sh*W/H;sx=(v.videoWidth-sw)/2}else{sh=sw*H/W;sy=(v.videoHeight-sh)/2}
+  cv.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,W,H);
+  const thumb=cv.toDataURL('image/jpeg',.6);$('oa-thumb').src=thumb;
+  try{await api('thumb',{kind:'live',id:S.host.id,hostKey:S.host.hostKey,thumb});$('oa-cap').textContent='방금 캡처'}catch(e){$('oa-cap').textContent='캡처 저장 실패'}}
+$('oa-end').onclick=async()=>{const h=S.host;await leave();if(h)api('end',{kind:'live',id:h.id,hostKey:h.hostKey}).catch(()=>{});S.host=null;toast('방송을 종료했어요');go('lives')};
+$('oa-say').onclick=()=>{const box=document.createElement('form');box.className='foot';box.style.bottom='calc(96px + env(safe-area-inset-bottom))';
+  box.innerHTML='<input class="pill" maxlength="100" placeholder="시청자에게 한마디" aria-label="채팅 입력"><button class="ic" style="background:var(--red)" aria-label="보내기">'+svg('send')+'</button>';
+  $('v-onair').firstElementChild.append(box);const i=box.querySelector('input');i.focus();
+  box.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(t){send('chat',{n:S.nick,t});chatMsg($('oa-chat'),S.nick,t)}box.remove()}};
+
+// ---------- 비밀방 만들기 ----------
+let MAX=4;
+$('cr-pw').onclick=e=>{const b=e.currentTarget,on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',on);$('cr-pwbox').style.display=on?'flex':'none'};
+const setMax=d=>{MAX=Math.min(4,Math.max(2,MAX+d));$('cr-max').textContent=MAX+'명'};
+$('cr-minus').onclick=()=>setMax(-1);$('cr-plus').onclick=()=>setMax(1);
+async function createRoom(opts,btn){btn.disabled=true;$('cr-msg').textContent='';
+  try{const j=await api('create',{kind:'room',...opts});S.host={id:j.id,hostKey:j.hostKey,kind:'room',title:opts.title||'비밀방',password:opts.password||''};go('invite')}
+  catch(e){$('cr-msg').textContent=e.message}btn.disabled=false}
+$('cr-quick').onclick=e=>createRoom({},e.currentTarget);
+$('cr-form').onsubmit=e=>{e.preventDefault();const on=$('cr-pw').getAttribute('aria-checked')==='true',pw=$('cr-pwin').value.trim();
+  if(on&&pw.length<4){$('cr-msg').textContent='비밀번호는 4자 이상으로 정해 주세요.';return}
+  createRoom({title:$('cr-n').value.trim(),password:on?pw:'',max:MAX},e.submitter||e.target.querySelector('button.btn'))};
+const linkOf=id=>location.origin+'/r/'+id;
+function paintInvite(){if(!S.host)return;$('iv-name').textContent=S.host.title;$('iv-link').textContent=linkOf(S.host.id);$('iv-copy').textContent='링크 복사';$('iv-share').style.display=navigator.share?'flex':'none'}
+addEventListener('hashchange',()=>{if(location.hash==='#invite')paintInvite()});
+async function copyLink(id,btn){const t='[라이브룸] 비밀방에 초대할게요! '+linkOf(id);try{await navigator.clipboard.writeText(t);if(btn)btn.textContent='복사됨';toast('초대 링크를 복사했어요')}catch(e){toast('복사가 막혀 있어요. 링크를 길게 눌러 복사해 주세요.')}}
+$('iv-copy').onclick=e=>copyLink(S.host.id,e.currentTarget);
+$('iv-share').onclick=()=>navigator.share({title:'라이브룸 비밀방',text:'비밀방에 초대할게요!',url:linkOf(S.host.id)}).catch(()=>{});
+$('iv-go').onclick=()=>{location.href='/r/'+S.host.id+'#enter';};
+
+// ---------- 비밀방 입장 ----------
+const hostFor=id=>{const h=store.get('lr-host',{});return h[id]||''};
+async function loadEnter(){
+  if(!path||path[1]!=='r'){go('create');return}
+  const id=path[2];$('en-nick').value=S.nick;$('en-msg').textContent='';
+  try{const i=await api('info',{kind:'room',id},1);S.info=i;
+    $('en-name').textContent=i.title||'비밀방';$('en-sub').textContent=(i.locked?'방장이 방을 잠갔어요 · ':'')+'지금 '+i.n+'명 / 최대 '+(i.max||4)+'명 · 가입 없이 닉네임만 정하면 들어가요';
+    $('en-pwbox').style.display=i.hasPassword&&!hostFor(id)?'flex':'none'}
+  catch(e){$('en-name').textContent=e.message;$('en-sub').textContent='';$('en-go').disabled=true}}
+$('en-form').onsubmit=async e=>{e.preventDefault();const n=$('en-nick').value.trim(),id=path[2];
+  if(n.length<2){$('en-msg').textContent='닉네임을 2자 이상 적어 주세요.';return}
+  if(!LK){$('en-msg').textContent='영상 기능을 불러오지 못했어요. 새로고침해 주세요.';return}
+  S.nick=n;store.set('lr-nick',n);const b=$('en-go');b.disabled=true;$('en-msg').textContent='';
+  try{const j=await api('join',{kind:'room',id,name:n,password:$('en-pw').value,hostKey:hostFor(id)});
+    const r=newRoom(tiles);S.room=r;S.kind='room';S.roomInfo={id,title:j.title,max:j.max||4,isHost:j.isHost,locked:!!(S.info&&S.info.locked)};
+    await r.connect(j.url,j.token);
+    try{await r.localParticipant.enableCameraAndMicrophone()}catch(err){toast('카메라·마이크 허락이 없어서 보기만 할 수 있어요')}
+    go('room');paintRoom();tiles();syncAV()}
+  catch(err){$('en-msg').textContent=err.message||'입장하지 못했어요.';await leave()}
+  b.disabled=false};
+
+// ---------- 비밀방 통화 ----------
+function paintRoom(){const i=S.roomInfo;$('rm-name').textContent=i.title||'비밀방';$('rm-sub').textContent=(i.locked?'잠김 · ':'')+'최대 '+i.max+'명';
+  $('rm-lock').style.display=i.isHost?'inline-flex':'none';$('rm-lock').textContent=i.locked?'잠금 풀기':'잠그기'}
+const TILE=new Map();
+function tiles(){const r=S.room;if(!r||S.kind!=='room')return;const box=$('tiles');
+  const ps=[r.localParticipant,...r.remoteParticipants.values()];const ids=new Set(ps.map(p=>p.identity));
+  for(const [k,el] of TILE)if(!ids.has(k)){el.remove();TILE.delete(k)}
+  box.classList.toggle('one',ps.length===1);
+  ps.forEach(p=>{let el=TILE.get(p.identity);
+    if(!el){el=document.createElement('div');el.className='tile';el.innerHTML='<video autoplay playsinline muted></video><div class="av"></div><div class="nm"></div>';TILE.set(p.identity,el);box.append(el)}
+    const v=el.querySelector('video'),pub=camPub(p),t=pub&&pub.track,on=t&&!pub.isMuted;
+    if(on){t.attach(v);v.style.display='block'}else v.style.display='none';
+    const me=p===r.localParticipant;v.classList.toggle('mirror',me&&S.face==='user');if(me)v.classList.add('self');
+    el.querySelector('.av').style.display=on?'none':'flex';el.querySelector('.av').textContent=(p.name||'?').slice(0,1);
+    el.querySelector('.nm').innerHTML=(p.isMicrophoneEnabled?'':svg('micoff',12,'#FF7A86'))+esc(p.name||'참여자')+(me?' (나)':'');
+    el.classList.toggle('talk',p.isSpeaking)});
+  $('rm-sub').textContent=(S.roomInfo.locked?'잠김 · ':'')+ps.length+'명 / 최대 '+S.roomInfo.max+'명';syncAV()}
+$('rm-lock').onclick=async()=>{const i=S.roomInfo;try{await api('lock',{kind:'room',id:i.id,hostKey:hostFor(i.id),locked:!i.locked});i.locked=!i.locked;paintRoom();tiles();toast(i.locked?'방을 잠갔어요. 새로 들어올 수 없어요.':'잠금을 풀었어요')}catch(e){toast(e.message)}};
+$('rm-copy').onclick=()=>copyLink(S.roomInfo.id);
+$('rm-leave').onclick=async()=>{await leave();location.href='/'};
+
+// 방장 열쇠는 이 브라우저에만 보관
+addEventListener('hashchange',()=>{if(S.host&&S.host.kind==='room'){const h=store.get('lr-host',{});h[S.host.id]=S.host.hostKey;store.set('lr-host',h)}});
+addEventListener('beforeunload',()=>{if(S.room)S.room.disconnect()});
+
+paintNick();route();
+if(!LK)toast('영상 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+}
+</script>
+</body>
+</html>
